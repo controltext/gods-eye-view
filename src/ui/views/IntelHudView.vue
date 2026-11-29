@@ -8,6 +8,9 @@ import UiButton from '../kit/UiButton.vue';
 import UiIcon from '../kit/UiIcon.vue';
 import { vRootClass } from '../rail/rootClass.js';
 import { vTextData } from '../rail/textData.js';
+import { isPortalEmbed } from '../../app/embed.js';
+
+const portal = isPortalEmbed();
 
 // The readouts, visibility, layout variant and colors IntelHUD publishes.
 const hudStore = useHudStore();
@@ -60,8 +63,8 @@ onBeforeUnmount(() => {
     <div class="hud-corner hud-top-left">
       <div class="hud-bracket">┌</div>
       <div class="hud-content">
-        <div class="hud-readout"><div class="hud-classification">{{ view.classification }}</div></div>
-        <div class="hud-readout"><div class="hud-system">{{ view.system }}</div></div>
+        <div class="hud-readout"><div class="hud-classification">{{ portal ? 'CONTROL TEXT / WORLDVIEW' : view.classification }}</div></div>
+        <div v-if="!portal" class="hud-readout"><div class="hud-system">{{ view.system }}</div></div>
         <div class="hud-readout"><div class="hud-mode" id="hud-mode" v-text-data="view.mode"></div></div>
         <div class="hud-summary-wrap">
           <div class="hud-readout"><div class="hud-summary-label">{{ view.summaryLabel }}</div></div>
@@ -71,8 +74,8 @@ onBeforeUnmount(() => {
     </div>
     <div class="hud-corner hud-top-right">
       <div class="hud-content" style="text-align: right">
-        <div class="hud-readout"><div class="hud-rec"><span id="hud-rec-dot" :style="view.recShown === null ? undefined : { visibility: view.recShown ? 'visible' : 'hidden' }">●</span>{{ view.rec ? ` ${view.rec}  ` : '' }}<span id="hud-timestamp" v-text-data="view.timestamp"></span></div></div>
-        <div class="hud-readout"><div class="hud-orbital">{{ view.orbital }}</div></div>
+        <div class="hud-readout"><div class="hud-rec"> <span v-if="!portal" id="hud-rec-dot" :style="view.recShown === null ? undefined : { visibility: view.recShown ? 'visible' : 'hidden' }">●</span>{{ !portal && view.rec ? ` ${view.rec}  ` : '' }}<span id="hud-timestamp" v-text-data="view.timestamp"></span></div></div>
+        <div v-if="!portal" class="hud-readout"><div class="hud-orbital">{{ view.orbital }}</div></div>
       </div>
       <div class="hud-bracket">┐</div>
     </div>
@@ -85,9 +88,9 @@ onBeforeUnmount(() => {
     </div>
     <div class="hud-corner hud-bottom-right">
       <div class="hud-content" style="text-align: right">
-        <div class="hud-readout"><div id="hud-gsd" v-text-data="view.gsd"></div></div>
+        <div v-if="!portal" class="hud-readout"><div id="hud-gsd" v-text-data="view.gsd"></div></div>
         <div class="hud-readout"><div id="hud-alt" v-text-data="view.alt"></div></div>
-        <div class="hud-readout"><div id="hud-ais-vessel" :class="['hud-ais-vessel', { active: view.vessel.active }]" v-text-data="view.vessel.text"></div></div>
+        <div v-if="!portal" class="hud-readout"><div id="hud-ais-vessel" :class="['hud-ais-vessel', { active: view.vessel.active }]" v-text-data="view.vessel.text"></div></div>
         <UiButton id="cockpit-entry-readout" :hidden="!cockpit?.entryAvailable">
           <UiIcon :name="entry.icon" :size="null" />
           <span>{{ entry.label }}</span>
@@ -95,11 +98,11 @@ onBeforeUnmount(() => {
       </div>
       <div class="hud-bracket">┘</div>
     </div>
-    <div class="hud-edge hud-left-edge">
+    <div v-if="!portal" class="hud-edge hud-left-edge">
       <div class="hud-readout"><div id="hud-coll" v-text-data="view.coll"></div></div>
       <div class="hud-readout"><div id="hud-ona" v-text-data="view.ona"></div></div>
     </div>
-    <div class="hud-edge hud-right-edge">
+    <div v-if="!portal" class="hud-edge hud-right-edge">
       <div v-for="line in view.sensor" :key="line" class="hud-readout"><div>{{ line }}</div></div>
     </div>
     <div class="hud-bottom-bar">

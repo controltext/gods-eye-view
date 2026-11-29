@@ -126,7 +126,8 @@ const layerRevision = ref(0);
 
 // Real places as you type, from the same keyless geocoder the place search
 // uses (Photon); PHOTON_URL set empty turns it off here too.
-const suggester = isPortalEmbed() ? createPortalPlaceSuggester() : createPlaceSuggester(
+const portal = isPortalEmbed();
+const suggester = portal ? createPortalPlaceSuggester() : createPlaceSuggester(
   PHOTON_SETTING === undefined ? {} : { endpoint: PHOTON_SETTING || null },
 );
 
@@ -1180,8 +1181,8 @@ watch(
         :aria-busy="String(busy)"
         :aria-invalid="showFeedback ? 'true' : undefined"
         :aria-describedby="showFeedback ? 'omnibar-error' : undefined"
-        :aria-label="t('Search places, layers and things on the map, or ask GEV')"
-        :placeholder="t('Search places, layers, flights… or ask GEV  ·  > for commands')"
+        :aria-label="portal ? t('Search places or layers') : t('Search places, layers and things on the map, or ask GEV')"
+        :placeholder="portal ? t('Search places or layers') : t('Search places, layers, flights… or ask GEV  ·  > for commands')"
         :value="query"
         @input="onInput"
         @compositionend="onInput"
@@ -1190,7 +1191,7 @@ watch(
         @blur="focused = false"
       />
       <kbd class="omnibar-kbd" aria-hidden="true">{{ shortcut }}</kbd>
-      <UiButton class="omnibar-mic" :pressed="voiceOn" pressed-class="active" :disabled="!voice.controls" :label="t('Talk to GEV')" @click="onMic(true)">
+      <UiButton v-if="!portal" class="omnibar-mic" :pressed="voiceOn" pressed-class="active" :disabled="!voice.controls" :label="t('Talk to GEV')" @click="onMic(true)">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg>
       </UiButton>
     </div>
@@ -1468,6 +1469,14 @@ small {
 
 @media (max-width: 900px) {
   #gev-omnibar { width: min(26rem, calc(100vw - 16rem)); }
+}
+@media (max-width: 600px) {
+  /* The portal has no voice dock, so its narrow frame needs its own search width. */
+  :global(body.ui-portal #gev-omnibar) {
+    width: min(26rem, calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  }
+  :global(body.ui-portal #gev-omnibar .omnibar-field) { height: 44px; }
+  :global(body.ui-portal #gev-omnibar-input) { font-size: 16px; }
 }
 @media (pointer: coarse) {
   .omnibar-kbd { display: none; }

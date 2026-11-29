@@ -1,3 +1,5 @@
+import { isPortalEmbed } from '../app/embed.js';
+import { PORTAL_VISIBLE_LAYERS } from '../app/portalProfile.js';
 import { h, render as renderVue } from 'vue';
 import {
   createLayerFinder,
@@ -587,8 +589,9 @@ export class LayerPanel {
     // The rows are fixed here, in panel order under their group headings;
     // refreshes repaint them. A layer whose row is a rail readout keeps only
     // its toggle and metadata.
+    const portal = isPortalEmbed();
     const layers = this.getAll()
-      .slice()
+      .filter((layer) => !portal || PORTAL_VISIBLE_LAYERS.includes(layer.id))
       .sort((a, b) => panelPosition(a) - panelPosition(b));
     this._rows = [];
     this._rowViews = new Map();

@@ -489,7 +489,8 @@ const strip = computed(() => {
  * preset Paris.
  */
 async function goTo({ latitude, longitude }) {
-  if (runner.value) return settled(await runner.value('fly_to_location', { latitude, longitude }));
+  // Public imagery is regional; use the location controller's regional framing.
+  if (!portal && runner.value) return settled(await runner.value('fly_to_location', { latitude, longitude }));
   const location = locationStore.controls;
   if (!location || location.destroyed) throw new Error();
   searchedFor.value = query.value;
@@ -939,7 +940,7 @@ async function choose(item, { viaKey = false } = {}) {
     else if (item.kind === 'sel-close') entityCard.clear();
     else if (item.kind === 'count-show' || item.kind === 'place') {
       const { coords, place } = item;
-      if (coords && runner.value) {
+      if (coords && runner.value && !portal) {
         // The coordinates alone: a name would win over them (see goTo).
         if (!settled(await runner.value('fly_to_location', { ...coords }))) return;
       } else {

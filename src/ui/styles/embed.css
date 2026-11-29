@@ -45,7 +45,23 @@ body.ui-portal #first-run-launcher,
 body.ui-portal #gev-voice-control,
 body.ui-portal #scene-stories-btn,
 body.ui-portal #street-level-panel,
+body.ui-portal #cctv-panel,
+body.ui-portal #recent-imagery-panel,
+body.ui-portal [data-rail-item="cctv-panel"],
+body.ui-portal [data-rail-item="street-level-panel"],
+body.ui-portal [data-rail-item="recent-imagery-panel"],
+body.ui-portal #mobile-tab-bar [data-mobile-sheet="cameras"],
 body.ui-portal #sdr-radio-card,
 body.ui-portal #installations-search-btn {
   display: none !important;
+}
+
+/* Public map labels must not capture clicks, wheel, or touch. */
+body.ui-portal #worldview-map-labels {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
 }

@@ -1,5 +1,7 @@
 import { createApplicationRequestServices } from '../services/requests.js';
 import { isPortalEmbed } from '../app/embed.js';
+import { PORTAL_VISIBLE_LAYERS } from '../app/portalProfile.js';
+import { mountPortalGazetteer } from './portalGazetteer.js';
 import { CATALOG_SOURCE_CONTRACTS } from '../app/sourceComposition.js';
 import { createPortalGeocoders } from '../search/portalPlaceSearch.js';
 import { createPortalEarthquakeSource } from './portalEarthquakes.js';
@@ -38,7 +40,7 @@ export function createStandaloneApplication({
     throw new Error('The standalone application already owns this page');
   constructed = true;
   const portal = isPortalEmbed();
-  const portalLayers = new Set(['earthquakes']);
+  const portalLayers = new Set(PORTAL_VISIBLE_LAYERS);
   if (portal) document.body.classList.add('ui-portal');
   const unavailable = async () =>
     new Response(
@@ -102,6 +104,7 @@ export function createStandaloneApplication({
         ...(portal ? { ...(await portalMapOptions()), requestServices } : {}),
         loaderStatus,
       });
+      if (portal) context.defer(mountPortalGazetteer(scene.renderer, { signal: context.signal }));
       catalog = createStandaloneCatalog({
         sources: portal
           ? {

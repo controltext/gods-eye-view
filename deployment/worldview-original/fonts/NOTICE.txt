@@ -1,0 +1,5 @@
+Material Symbols Outlined, by Google, Apache License 2.0. See MATERIAL-SYMBOLS-LICENSE.txt.
+Original application's static 20px/400 weight icon subset from Google Fonts, locally served
+so visitors do not contact Google to render interface controls.
+Upstream: https://github.com/google/material-design-icons
+Documentation: https://developers.google.com/fonts/docs/material_symbols

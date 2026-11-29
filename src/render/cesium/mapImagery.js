@@ -4,11 +4,15 @@
  * World Imagery and Cesium ion's world imagery (Bing over HTTPS).
  */
 import * as Cesium from 'cesium';
-import { ESRI_IMAGERY_CREDIT } from '../../maps/attribution.js';
+import { ESRI_IMAGERY_CREDIT, ESRI_TILES, ESRI_ATTRIBUTION_HTML, PUBLIC_IMAGERY_MAX_LEVEL } from '../../maps/attribution.js';
 
 export { ESRI_ATTRIBUTION_HTML } from '../../maps/attribution.js';
 
 export function createOsmImagery() {
+  if ((typeof __GEV_WORLDVIEW_PUBLIC_BUILD__ !== "undefined" && __GEV_WORLDVIEW_PUBLIC_BUILD__)) return Cesium.TileMapServiceImageryProvider.fromUrl(
+    Cesium.buildModuleUrl('Assets/Textures/NaturalEarthII'),
+    { credit: 'Made with Natural Earth' },
+  );
   return new Cesium.OpenStreetMapImageryProvider({
     url: 'https://tile.openstreetmap.org/',
     credit: '© OpenStreetMap contributors',
@@ -16,6 +20,12 @@ export function createOsmImagery() {
 }
 
 export function createEsriImagery() {
+  if ((typeof __GEV_WORLDVIEW_PUBLIC_BUILD__ !== "undefined" && __GEV_WORLDVIEW_PUBLIC_BUILD__)) return Promise.resolve(new Cesium.UrlTemplateImageryProvider({
+    url: ESRI_TILES,
+    tilingScheme: new Cesium.WebMercatorTilingScheme(),
+    maximumLevel: PUBLIC_IMAGERY_MAX_LEVEL,
+    credit: new Cesium.Credit(ESRI_ATTRIBUTION_HTML, true),
+  }));
   return Cesium.ArcGisMapServerImageryProvider.fromUrl(
     'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer',
     {

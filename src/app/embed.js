@@ -55,6 +55,16 @@ export function isEmbedded(location = globalThis.location) {
   );
 }
 
+/** Public Framer variant, not the legacy clean-view or inline embed. */
+export function isPortalEmbed(location = globalThis.location) {
+  if (isEmbeddedInline() || (location?.pathname ?? '/') !== '/') return false;
+  const params = new URLSearchParams(location?.search || '');
+  return (
+    params.getAll('embed').join(',') === '1' &&
+    params.getAll('portal').join(',') === '1'
+  );
+}
+
 /** Whether a panel page loaded the app into itself. */
 export function isEmbeddedInline() {
   return globalThis.GEV_EMBED_INLINE === true;
@@ -283,6 +293,22 @@ export function installViews({
   location = globalThis.location,
   windowRef = globalThis.window,
 }) {
+  if (isPortalEmbed(location)) {
+    windowRef?.document?.body?.classList.add('ui-portal');
+    let removed = false;
+    // Portal sharing links may restore a camera, but do not let a saved
+    // clean-view preference hide the portal's original interface at boot.
+    void Promise.resolve(shell.initialRestorePromise)
+      .catch(() => {})
+      .then(() => {
+        if (!removed && !signal?.aborted) shell.setCleanView?.(false);
+      });
+    // Do not subscribe to posted views, emit bridge replies, or execute any
+    // hash-linked annotation/street-level commands in this public variant.
+    return () => {
+      removed = true;
+    };
+  }
   const ready = Promise.resolve(shell.initialRestorePromise).catch(() => {});
   const hashParams = new URLSearchParams(
     String(location?.hash || '').replace(/^#/, ''),
@@ -391,12 +417,6 @@ export function installViews({
 
   windowRef.document.body.classList.add('ui-embed');
   shell.setCleanView?.(true);
-  // The public Framer portal is a user-controlled globe, not an API for its parent.
-  if (
-    !isEmbeddedInline() &&
-    new URLSearchParams(location?.search || '').get('portal') === '1'
-  )
-    return stopNavigatedRestores;
   const stopRendering =
     isEmbeddedInline() && keepRendering
       ? keepRendering({ windowRef })

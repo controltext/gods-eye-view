@@ -1,3 +1,9 @@
+import { createApplicationRequestServices } from '../services/requests.js';
+import { isPortalEmbed } from '../app/embed.js';
+import { CATALOG_SOURCE_CONTRACTS } from '../app/sourceComposition.js';
+import { createPortalGeocoders } from '../search/portalPlaceSearch.js';
+import { createPortalEarthquakeSource } from './portalEarthquakes.js';
+import { portalMapOptions } from './portalMap.js';
 import { createStandaloneCatalog } from './catalog.js';
 import { createStandalonePlaceSearch } from './placeSearch.js';
 import { CITY_POIS } from '../cityPois.js';
@@ -31,6 +37,22 @@ export function createStandaloneApplication({
   if (constructed)
     throw new Error('The standalone application already owns this page');
   constructed = true;
+  const portal = isPortalEmbed();
+  const portalLayers = new Set(['earthquakes']);
+  if (portal) document.body.classList.add('ui-portal');
+  const unavailable = async () =>
+    new Response(
+      JSON.stringify({
+        configured: false,
+        unavailable: true,
+        reason: 'Not available in the public preview',
+      }),
+      { status: 404, headers: { 'Content-Type': 'application/json' } },
+    );
+  const requestServices = portal
+    ? createApplicationRequestServices({ fetchImpl: unavailable })
+    : null;
+  const omitViews = portal ? ['provider-settings', 'welcome', 'stories'] : [];
   // The default renderer starts loading now, beside the page's own setup.
   // A failed load is the scene's to report, when it asks for the renderer.
   const rendererPlugin = renderer ?? loadDefaultRenderer();
@@ -42,13 +64,14 @@ export function createStandaloneApplication({
   // and the page's static data-i18n* markup (the loading screen) is
   // translated here and after every language switch.
   // Views render the page's markup; wiring reads it.
-  mountApplicationViews(document);
+  mountApplicationViews(document, { omit: omitViews });
   applyDocumentTranslations(document);
   const loadingScreen = document.getElementById('loading-screen');
   const loaderStatus = loadingScreen.querySelector('.loader-status');
   let placeSearch;
   let catalog;
   return createApplication({
+    omitViews,
     createScene: async (context) => {
       // A language switch applies in place; the page's own markup follows.
       context.defer(followPageLocale(document));
@@ -58,23 +81,41 @@ export function createStandaloneApplication({
         // so it stays free of application state.
         presets: CITY_POIS,
         ...geospatial,
-        resolveApiKey: () => googleApiKey,
+        ...(portal
+          ? {
+              providers: { geocode: createPortalGeocoders(CITY_POIS) },
+              fetchImpl: unavailable,
+            }
+          : {}),
+        resolveApiKey: () => (portal ? undefined : googleApiKey),
         signal: context.signal,
       });
       const scene = await createStandaloneScene({
         ...context,
         // The renderer plugin; the default (Cesium) when none is given.
         renderer: rendererPlugin,
-        googleApiKey,
+        googleApiKey: portal ? undefined : googleApiKey,
         // Without a key, Google 3D can still load with tokens from the
         // app's server when it offers them.
-        googleTokens: googleApiKey ? null : createGoogleTokenSource(),
-        cesiumToken,
+        googleTokens: portal || googleApiKey ? null : createGoogleTokenSource(),
+        cesiumToken: portal ? undefined : cesiumToken,
+        ...(portal ? { ...(await portalMapOptions()), requestServices } : {}),
         loaderStatus,
       });
       catalog = createStandaloneCatalog({
-        sources,
-        streetLevelProviders,
+        sources: portal
+          ? {
+              ...Object.fromEntries(
+                Object.keys(CATALOG_SOURCE_CONTRACTS)
+                  .filter((name) => !portalLayers.has(name))
+                  .map((name) => [name, null]),
+              ),
+              earthquakes: createPortalEarthquakeSource(),
+              mapillary: null,
+              'air-quality-field': null,
+            }
+          : sources,
+        streetLevelProviders: portal ? [] : streetLevelProviders,
         nepalBoundaryResolver: (signal) =>
           scene.operations.annotationResolver.resolveRegionRingForQuery(
             'Nepal',
@@ -86,6 +127,21 @@ export function createStandaloneApplication({
         signal: context.signal,
         surface: scene.operations.surface,
       });
+      if (portal) {
+        // This check runs on every visibility request, including saved/hash
+        // layer state. It covers layers without a network source contract too.
+        const configured = catalog.getSourceAvailability;
+        catalog = {
+          ...catalog,
+          getSourceAvailability: (id) =>
+            portalLayers.has(id)
+              ? configured(id)
+              : {
+                  available: false,
+                  reason: 'Not available in the public preview',
+                },
+        };
+      }
       return scene;
     },
     createControls: (context) =>
@@ -94,10 +150,19 @@ export function createStandaloneApplication({
         loaderStatus,
         placeSearch,
         catalog,
+        ...(portal
+          ? { portal: true, spotWeatherService: requestServices.weather }
+          : {}),
       }),
     createData: (context) =>
       createStandaloneData({ ...context, allowQaRegistration, catalog }),
     createTools: (context) =>
-      createStandaloneTools({ ...context, loadingScreen, placeSearch, voice }),
+      createStandaloneTools({
+        ...context,
+        loadingScreen,
+        placeSearch,
+        voice,
+        portal,
+      }),
   });
 }

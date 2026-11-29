@@ -93,7 +93,7 @@ export function resolveCatalogSources(supplied = {}) {
   return {
     sources,
     isConfigured: (name) => !missing.has(name),
-    createAvailabilityLookup(layers) {
+    createAvailabilityLookup(layers, { intentionallyOmitted = new Set() } = {}) {
       const byId = new Map(layers.map((layer) => [layer.id, layer]));
       const availability = new Map();
       for (const [name, { layers: ids }] of Object.entries(
@@ -101,6 +101,7 @@ export function resolveCatalogSources(supplied = {}) {
       )) {
         for (const id of ids) {
           const layer = byId.get(id);
+          if (!layer && intentionallyOmitted.has(id)) continue;
           if (!layer) throw new Error(`Missing source consumer: ${id}`);
           availability.set(
             id,

@@ -1,4 +1,5 @@
 import { MAP_STACKS } from './catalog.js';
+import { WORLDVIEW_PUBLIC_MAP } from './attribution.js';
 import { photorealUnavailableReason } from './availability.js';
 import { keySetupRequirementEnvVars } from '../keySetupCore.mjs';
 import { t } from '../i18n/index.js';
@@ -67,12 +68,16 @@ export function createDefaultMapSources({
               // Source: …", in Data attribution while it is shown.
               constructionFallback: {
                 id: 'osm',
-                message: 'Esri Satellite is unavailable; using OSM',
+                message: WORLDVIEW_PUBLIC_MAP
+                  ? 'NASA Blue Marble is unavailable; using Natural Earth'
+                  : 'Esri Satellite is unavailable; using OSM',
               },
               tileFailureFallback: {
                 id: 'osm',
                 threshold: 2,
-                message: 'Esri Satellite tile requests failed; using OSM',
+                message: WORLDVIEW_PUBLIC_MAP
+                  ? 'NASA Blue Marble tile requests failed; using Natural Earth'
+                  : 'Esri Satellite tile requests failed; using OSM',
               },
             }
           : {}),

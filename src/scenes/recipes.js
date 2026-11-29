@@ -6,7 +6,7 @@
 import { expandNepalEvidencePack } from './nepalEvidencePack.js';
 import { msg, t } from '../i18n/index.js';
 
-const BHOTE_KOSHI_NEPAL_BASE_RECIPE = Object.freeze({
+const BHOTE_KOSHI_NEPAL_BASE_RECIPE = (typeof __GEV_WORLDVIEW_PUBLIC_BUILD__ !== "undefined" && __GEV_WORLDVIEW_PUBLIC_BUILD__) ? null : Object.freeze({
   id: 'bhote-koshi-nepal-evidence-pack',
   version: 12,
   title: msg('Bhote Koshi Evidence Sequence'),

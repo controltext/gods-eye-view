@@ -8,6 +8,8 @@ import { lookupMatches } from '../../entityLookup.js';
 import { FEATURE_GUIDES, layerGuide, layerSettingsGuide, startGuide } from '../../omnibarGuide.js';
 import { citiesInRegion, createPlaceSuggester, inExtent, minPlaceChars } from '../../../search/placeSuggestions.js';
 import { greatCircleKm } from '../../../geoDistance.js';
+import { isPortalEmbed } from '../../../app/embed.js';
+import { createPortalPlaceSuggester } from '../../../search/portalPlaceSearch.js';
 import { PHOTON_SETTING } from '../../../search/photonSetting.js';
 import { citiesAround, countryName, findPlace, nearestCity, placesNear } from '../../../data/wikidataCities.js';
 import { CITY_POIS } from '../../../cityPois.js';
@@ -124,7 +126,7 @@ const layerRevision = ref(0);
 
 // Real places as you type, from the same keyless geocoder the place search
 // uses (Photon); PHOTON_URL set empty turns it off here too.
-const suggester = createPlaceSuggester(
+const suggester = isPortalEmbed() ? createPortalPlaceSuggester() : createPlaceSuggester(
   PHOTON_SETTING === undefined ? {} : { endpoint: PHOTON_SETTING || null },
 );
 

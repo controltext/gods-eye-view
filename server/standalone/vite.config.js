@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, loadEnv } from 'vite';
 import { resolveAllowedHosts } from '../../build/allowedHosts.js';
 import { createBrowserViteConfig } from '../../build/vite.js';
+import { worldviewPublicBuild } from '../../build/worldview-public.js';
 import { localProviderPlugins } from '../providers/local.js';
 import { localMcpPlugin } from '../mcp/plugin.js';
 import { apiNotFoundPlugin } from './api-not-found.js';
@@ -39,8 +40,12 @@ export function standaloneConfig(
 ) {
   applyEnvFiles(() => loadEnv(mode, root, ''));
   const tools = standaloneVoiceTools();
+  const worldviewPublic = command === 'build' && process.env.GEV_WORLDVIEW_PUBLIC_BUILD === '1';
   return createBrowserViteConfig({
+    worldviewPublic,
+    ...(worldviewPublic ? { publicDir: false } : {}),
     plugins: [
+      ...(worldviewPublic ? [worldviewPublicBuild()] : []),
       ...localProviderPlugins({
         realtime: { tools },
         gemini: { tools },

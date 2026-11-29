@@ -4,7 +4,7 @@
  * the same tiles, from the same host, that GEV's Esri map draws (and credits
  * on screen); no other host is asked.
  */
-import { ESRI_TILES } from '../maps/attribution.js';
+import { ESRI_TILES, PUBLIC_IMAGERY_MAX_LEVEL, WORLDVIEW_PUBLIC_MAP } from '../maps/attribution.js';
 
 const WIDTH = 320;
 const HEIGHT = 180;
@@ -13,7 +13,7 @@ const TILE_TRIES = 3;
 
 /** Esri World Imagery's tiles: Web Mercator, the ones GEV's Esri map draws. */
 export const ESRI_TILE_URL = ESRI_TILES;
-const ESRI_MAX_LEVEL = 19;
+const ESRI_MAX_LEVEL = WORLDVIEW_PUBLIC_MAP ? PUBLIC_IMAGERY_MAX_LEVEL : 19;
 
 /** A zoom level that frames `range` metres of view, within the imagery's. */
 export function thumbLevel(

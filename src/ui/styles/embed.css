@@ -37,3 +37,15 @@ body.ui-embed .sl-viewer-wrap-embed .sl-viewer {
   min-height: 0;
   aspect-ratio: auto;
 }
+
+/* The public portal retains the original HUD, search and layer panels. */
+body.ui-portal #key-setup-chip,
+body.ui-portal #key-setup,
+body.ui-portal #first-run-launcher,
+body.ui-portal #gev-voice-control,
+body.ui-portal #scene-stories-btn,
+body.ui-portal #street-level-panel,
+body.ui-portal #sdr-radio-card,
+body.ui-portal #installations-search-btn {
+  display: none !important;
+}

@@ -13,7 +13,7 @@
  * photoreal base is turned off through the port and on again when shown.
  */
 import { findFrame, findGlobe, rendererOf } from '../render/rendererOf.js';
-import { ESRI_IMAGERY_CREDIT, ESRI_TILES } from './attribution.js';
+import { ESRI_IMAGERY_CREDIT, ESRI_TILES, PUBLIC_IMAGERY_MAX_LEVEL } from './attribution.js';
 import { KEYLESS_TERRAIN_URL } from './keylessTerrain.js';
 
 /** Esri World Imagery's deepest level (its tile info lists levels 0–23). */
@@ -22,7 +22,7 @@ const ESRI_MAX_LEVEL = 23;
  * A tile Esri has no imagery for: it answers every such tile with this one
  * "Map data not yet available" picture, the same bytes each time.
  */
-const ESRI_MISSING_TILE =
+const ESRI_MISSING_TILE = (typeof __GEV_WORLDVIEW_PUBLIC_BUILD__ !== "undefined" && __GEV_WORLDVIEW_PUBLIC_BUILD__) ? null :
   'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/23/0/0';
 const OSM_MAX_LEVEL = 19;
 const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -212,7 +212,13 @@ async function loadPhotoreal(
 export const globeMapEngine = Object.freeze({
   imagery: Object.freeze({
     osm: () =>
-      Object.freeze({
+      Object.freeze((typeof __GEV_WORLDVIEW_PUBLIC_BUILD__ !== "undefined" && __GEV_WORLDVIEW_PUBLIC_BUILD__) ? {
+        kind: 'xyz',
+        url: '/cesium/Assets/Textures/NaturalEarthII/{z}/{x}/{reverseY}.jpg',
+        tiling: 'geographic',
+        maxLevel: 2,
+        credit: credit('Made with Natural Earth'),
+      } : {
         kind: 'xyz',
         url: OSM_TILES,
         tiling: 'webMercator',
@@ -224,8 +230,8 @@ export const globeMapEngine = Object.freeze({
         kind: 'xyz',
         url: ESRI_TILES,
         tiling: 'webMercator',
-        maxLevel: ESRI_MAX_LEVEL,
-        fetchTile: fetchEsriTile,
+        maxLevel: (typeof __GEV_WORLDVIEW_PUBLIC_BUILD__ !== "undefined" && __GEV_WORLDVIEW_PUBLIC_BUILD__) ? PUBLIC_IMAGERY_MAX_LEVEL : ESRI_MAX_LEVEL,
+        ...((typeof __GEV_WORLDVIEW_PUBLIC_BUILD__ !== "undefined" && __GEV_WORLDVIEW_PUBLIC_BUILD__) ? {} : { fetchTile: fetchEsriTile }),
         credit: { text: ESRI_IMAGERY_CREDIT, inline: true },
       }),
     async ion(style, accessToken, { signal } = {}) {

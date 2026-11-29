@@ -1233,7 +1233,7 @@ test('a view whose photos fail closes the photo an earlier view opened', async (
   assert.equal(closed.length, 1, 'an opened photo stays');
 });
 
-test('public portal keeps clean globe mode without accepting parent commands', async () => {
+test('public portal shows the original controls without accepting parent commands', async () => {
   const posted = [];
   const parent = { postMessage: (message) => posted.push(message) };
   const windowRef = new EventTarget();
@@ -1265,10 +1265,11 @@ test('public portal keeps clean globe mode without accepting parent commands', a
     },
   });
   windowRef.dispatchEvent(event);
-  await Promise.resolve();
+  await new Promise(setImmediate);
   stop();
-  assert.equal(clean, true);
-  assert.equal(classes.has('ui-embed'), true);
+  assert.equal(clean, false);
+  assert.equal(classes.has('ui-portal'), true);
+  assert.equal(classes.has('ui-embed'), false);
   assert.deepEqual(calls, []);
   assert.deepEqual(posted, []);
 });

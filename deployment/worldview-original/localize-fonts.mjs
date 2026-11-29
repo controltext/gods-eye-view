@@ -1,0 +1,11 @@
+import { cp, readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+const root = new URL('../../dist/', import.meta.url);
+const entry = new URL('index.html',root);
+let html = await readFile(entry,'utf8');
+if (!html.includes('</head>')) throw new Error('Original build HTML is incomplete');
+html = html.replace(/<link\b[^>]+href=["']https:\/\/fonts\.(?:googleapis|gstatic)\.com(?:\/[^"']*)?["'][^>]*>\s*/gi, '');
+if (/fonts\.(?:googleapis|gstatic)\.com/i.test(html)) throw new Error('Unexpected external font reference');
+html = html.replace('</head>', '  <link rel="stylesheet" href="/worldview-fonts/material-symbols.css">\n</head>');
+await cp(fileURLToPath(new URL('fonts/',import.meta.url)),fileURLToPath(new URL('worldview-fonts/',root)),{recursive:true});
+await writeFile(entry,html);

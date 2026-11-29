@@ -1,5 +1,6 @@
 import { startApplicationChrome } from '../app/startupChrome.js';
 import { playOpeningIntro } from '../app/openingIntro.js';
+import { isPortalEmbed } from '../app/embed.js';
 import { initKeySetup } from '../keySetup.js';
 import { streetLevelFromParams } from '../view/index.js';
 export function startStandaloneChrome(options) {
@@ -9,8 +10,9 @@ export function startStandaloneChrome(options) {
     new URLSearchParams(globalThis.location?.hash.slice(1) ?? ''),
   );
   return startApplicationChrome({
-    initializeSettings: initKeySetup,
-    playOpening: streetLevel ? null : playOpeningIntro,
+    initializeSettings: isPortalEmbed() ? null : initKeySetup,
+    initializeWelcome: isPortalEmbed() ? null : undefined,
+    playOpening: isPortalEmbed() || streetLevel ? null : playOpeningIntro,
     ...options,
   });
 }

@@ -44,6 +44,7 @@ export function createApplicationControls({
   Controls = StyleManager,
   services,
   spotWeatherService = operations.requests.weather,
+  portal = false,
   catalog,
   placeSearch,
   entityLookup = null,
@@ -67,6 +68,7 @@ export function createApplicationControls({
       fetchRegionalBrief: (...args) =>
         operations.requests.regional.getBrief(...args),
       ...catalogControlServices(catalog),
+      ...(portal ? { localAdsbLayer: null } : {}),
       // Whether an entity is one of the viewer's own; the scene answers it.
       viewerDrawsEntity: viewerDrawsEntity ?? services?.viewerDrawsEntity,
     },

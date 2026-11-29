@@ -3,6 +3,8 @@
  * `style` is the Cesium ion world imagery asset it shows (2, aerial; 3,
  * aerial with labels), the values of Cesium's `IonWorldImageryStyle`.
  */
+import { WORLDVIEW_PUBLIC_MAP } from './attribution.js';
+
 export const MAP_STACKS = [
   {
     id: 'photoreal',
@@ -29,15 +31,15 @@ export const MAP_STACKS = [
   },
   {
     id: 'esri-imagery',
-    label: 'Esri Satellite', // i18n-ignore: imagery product name
+    label: WORLDVIEW_PUBLIC_MAP ? 'NASA Blue Marble' : 'Esri Satellite', // i18n-ignore: imagery product name
     shortLabel: 'SAT',
     kind: 'esri-imagery',
     requiresIon: false,
   },
   {
     id: 'osm',
-    label: 'OSM', // i18n-ignore: imagery product name
-    shortLabel: 'OSM',
+    label: WORLDVIEW_PUBLIC_MAP ? 'Natural Earth (local)' : 'OSM', // i18n-ignore: imagery product name
+    shortLabel: WORLDVIEW_PUBLIC_MAP ? 'EARTH' : 'OSM',
     kind: 'osm',
     requiresIon: false,
   },

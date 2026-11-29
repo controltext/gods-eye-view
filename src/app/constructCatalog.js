@@ -61,6 +61,17 @@ export const APPLICATION_LAYER_METADATA = Object.freeze([
   ...LOCAL_ONLY_LAYER_METADATA,
 ]);
 
+// Keep the upstream share-link token reservations intact while omitting just
+// the unlicensed public registrations from instance-matching metadata.
+const WORLDVIEW_PUBLIC_BUILD =
+  typeof __GEV_WORLDVIEW_PUBLIC_BUILD__ !== 'undefined' &&
+  __GEV_WORLDVIEW_PUBLIC_BUILD__;
+const withheldOnPublicBuild = new Set([
+  'bhote-koshi-2026',
+  'bhote-koshi-locator',
+  'telegeography-submarine-cables',
+]);
+
 /** Construct the current catalog without choosing any source provider.
  * Scene engines remain page-owned; layers and classification have this app's lifetime.
  * The manager owns layer destruction, while abort releases classification even if startup fails.
@@ -137,10 +148,10 @@ export function createApplicationCatalog({
     });
     const catalog = createLayerCatalog(
       [
-        createBhoteKoshiEventLayer(),
-        createBhoteKoshiLocatorLayer({
-          boundaryResolver: nepalBoundaryResolver,
-        }),
+        ...(WORLDVIEW_PUBLIC_BUILD ? [] : [
+          createBhoteKoshiEventLayer(),
+          createBhoteKoshiLocatorLayer({ boundaryResolver: nepalBoundaryResolver }),
+        ]),
         flights,
         military,
         createApplicationLocalAdsb({
@@ -228,7 +239,9 @@ export function createApplicationCatalog({
         createApplicationCyclones({ feed: sources.cyclones }),
         ...createOsmOverlayLayers(),
         ...createInfrastructureLayers(localGeoJsonServices),
-        createApplicationCables({ source: sources.cables }),
+        ...(WORLDVIEW_PUBLIC_BUILD ? [] : [
+          createApplicationCables({ source: sources.cables }),
+        ]),
         createApplicationRail({
           surface,
           source: sources.rail,
@@ -245,12 +258,15 @@ export function createApplicationCatalog({
           feed: sources.firms,
         }),
       ],
-      metadata,
+      WORLDVIEW_PUBLIC_BUILD
+        ? metadata.filter(({ id }) => !withheldOnPublicBuild.has(id))
+        : metadata,
     );
     return Object.freeze({
       ...catalog,
       getSourceAvailability: sourceComposition.createAvailabilityLookup(
         catalog.layers,
+        WORLDVIEW_PUBLIC_BUILD ? { intentionallyOmitted: withheldOnPublicBuild } : undefined,
       ),
       militaryRegistry,
       surface,

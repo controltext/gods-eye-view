@@ -66,6 +66,7 @@ export function createApplicationTools({
   loadingScreen,
   placeSearch,
   voice = {},
+  portal = false,
   startChrome,
   onSceneDirector,
   sceneDataPacks,
@@ -102,7 +103,7 @@ export function createApplicationTools({
   let voiceCommands;
   const stories = bootStories({
     // Inline in a host page, the URL and history are the host's.
-    available: !isEmbeddedInline(),
+    available: !portal && !isEmbeddedInline(),
     viewer,
     director: sceneDirector,
     store: storiesStore,
@@ -160,7 +161,7 @@ export function createApplicationTools({
     connect: connectDisplay,
   });
   defer(() => geoFileImport?.destroy());
-  if (library !== false) {
+  if (!portal && library !== false) {
     // DATA ▸ Library: entries register their layers only when a viewer adds
     // them, after the core catalog is sealed. The browser dialog and the
     // controller share the application lifetime.
@@ -218,7 +219,7 @@ export function createApplicationTools({
   // panel lives on the right rail, so both belong to the application
   // lifetime. The tileset lets the layer drape while the globe is hidden.
   const recentImagery = dataManager.layers.get('recent-imagery')?.module;
-  if (recentImagery) {
+  if (!portal && recentImagery) {
     recentImagery.attachTileset(tileset);
     const imageryBoxTool = initImageryBoxTool({
       viewer,
@@ -335,41 +336,43 @@ export function createApplicationTools({
   defer(() => {
     if (window.__godsEyeView === debug) delete window.__godsEyeView;
   });
-  voiceCommands = initGevVoiceCommands({
-    ...voice,
-    canStartVoice: () => !isStoriesOpen(),
-    // An app may supply what open_stories does; the Stories page by default.
-    openStories: storiesOpener({
-      openStories: voice?.openStories,
-      store: storiesStore,
-      stories,
-    }),
-    floorServices: operations.surface.groundFloor,
-    annotationResolver: operations.annotationResolver,
-    searchNavigation: operations.searchAndFlyTo,
-    signal,
-    placeSearch,
-    viewer,
-    styleManager,
-    dataManager,
-    sceneDirector,
-    annotations,
-    // A voice or chat selection opens its card in Context, as a click does.
-    contextCard: createContextCardOpener(applicationPinia()),
-  });
-  defer(() => {
-    voiceCommands.stop({ removeUi: true });
-    if (window.__gevVoiceCommands === voiceCommands)
-      delete window.__gevVoiceCommands;
-  });
-  debug.voiceCommands = voiceCommands;
+  if (!portal) {
+    voiceCommands = initGevVoiceCommands({
+      ...voice,
+      canStartVoice: () => !isStoriesOpen(),
+      // An app may supply what open_stories does; the Stories page by default.
+      openStories: storiesOpener({
+        openStories: voice?.openStories,
+        store: storiesStore,
+        stories,
+      }),
+      floorServices: operations.surface.groundFloor,
+      annotationResolver: operations.annotationResolver,
+      searchNavigation: operations.searchAndFlyTo,
+      signal,
+      placeSearch,
+      viewer,
+      styleManager,
+      dataManager,
+      sceneDirector,
+      annotations,
+      // A voice or chat selection opens its card in Context, as a click does.
+      contextCard: createContextCardOpener(applicationPinia()),
+    });
+    defer(() => {
+      voiceCommands.stop({ removeUi: true });
+      if (window.__gevVoiceCommands === voiceCommands)
+        delete window.__gevVoiceCommands;
+    });
+    debug.voiceCommands = voiceCommands;
+  }
   defer(
     installViews({
       shell: styleManager,
       viewer,
       dataManager,
       run: (name, args, options = {}) =>
-        voiceCommands.runner(name, args, { ...options, signal }),
+        voiceCommands?.runner(name, args, { ...options, signal }),
       signal,
       keepRendering: scene.keepPanelRendering,
       terrain: operations.requests.terrain,

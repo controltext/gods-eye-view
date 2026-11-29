@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import { t } from '../../../i18n/index.js';
 import { nearestCity } from '../../../data/wikidataCities.js';
-import { ESRI_IMAGERY_CREDIT, ESRI_TILES } from '../../../maps/attribution.js';
+import { ESRI_IMAGERY_CREDIT, ESRI_TILES, PUBLIC_IMAGERY_MAX_LEVEL, WORLDVIEW_PUBLIC_MAP } from '../../../maps/attribution.js';
 import PreviewHud from './PreviewHud.vue';
 
 // What lies under a satellite: a dark, grey top-down image of the ground at
@@ -52,12 +52,13 @@ watch(
 // Web Mercator tile position of the spot, in tiles.
 const at = computed(() => {
   if (!spot.value) return null;
-  const n = 2 ** spot.value.zoom;
+  const zoom = WORLDVIEW_PUBLIC_MAP ? Math.min(spot.value.zoom, PUBLIC_IMAGERY_MAX_LEVEL) : spot.value.zoom;
+  const n = 2 ** zoom;
   const lat = Math.max(-85, Math.min(85, spot.value.lat));
   const x = ((spot.value.lon + 180) / 360) * n;
   const rad = (lat * Math.PI) / 180;
   const y = ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * n;
-  return { x, y, n, zoom: spot.value.zoom };
+  return { x, y, n, zoom };
 });
 
 // A 3 by 3 block of tiles round the spot, placed so the spot is at the centre.

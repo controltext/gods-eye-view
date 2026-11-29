@@ -63,6 +63,7 @@ function photonEndpointSetting(value) {
 /** Build browser assets with explicit inputs; never load environment or providers. */
 export function createBrowserViteConfig({
   plugins = [],
+  worldviewPublic = false,
   publicDir,
   googleApiKey,
   cesiumToken,
@@ -138,6 +139,7 @@ export function createBrowserViteConfig({
     // framing + CSP hardening (one constant, no drift).
     preview: { headers: BROWSER_HEADERS },
     define: {
+      __GEV_WORLDVIEW_PUBLIC_BUILD__: JSON.stringify(worldviewPublic),
       // vue-i18n holds the locale and catalogs; Core formats the messages
       // (src/ui/i18n.js), so the build drops vue-i18n's message compiler.
       __VUE_I18N_FULL_INSTALL__: 'false',
@@ -158,6 +160,7 @@ export function createBrowserViteConfig({
       ),
     },
     build: {
+      ...(worldviewPublic ? { reportCompressedSize: false } : {}),
       chunkSizeWarningLimit: 1500,
       // The places pack's tiles stay files, read only when a lookup touches
       // them; inlined, the small ones would all load with the first lookup.

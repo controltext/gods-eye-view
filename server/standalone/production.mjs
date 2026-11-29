@@ -13,7 +13,10 @@ import {
   hostCheckPlugin,
   resolveAllowedHosts,
 } from '../../build/allowedHosts.js';
-import { embedFramingPlugin } from '../../build/embed-framing.js';
+import {
+  isPortalDocumentRequest,
+  portalFramingPlugin,
+} from './portal-framing.js';
 import { localProviderPlugins } from '../providers/local.js';
 import { apiNotFoundPlugin } from './api-not-found.js';
 import { googleTokenUnavailablePlugin } from './google-token-unavailable.js';
@@ -60,7 +63,7 @@ const plugins = [
   ...localProviderPlugins({ realtime: { tools }, gemini: { tools } }),
   googleTokenUnavailablePlugin(),
   apiNotFoundPlugin(),
-  embedFramingPlugin(),
+  portalFramingPlugin(),
 ];
 for (const plugin of plugins) plugin.configurePreviewServer?.(context);
 
@@ -82,7 +85,10 @@ middlewares.use(
     redirect: false,
     setHeaders(res) {
       // Root and Cesium assets are not necessarily content-addressed.
-      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader(
+        'Cache-Control',
+        isPortalDocumentRequest(res.req) ? 'no-store' : 'no-cache',
+      );
     },
   }),
 );

@@ -1232,3 +1232,43 @@ test('a view whose photos fail closes the photo an earlier view opened', async (
   await applyView(view, { viewer, dataManager, run: opened.run });
   assert.equal(closed.length, 1, 'an opened photo stays');
 });
+
+test('public portal keeps clean globe mode without accepting parent commands', async () => {
+  const posted = [];
+  const parent = { postMessage: (message) => posted.push(message) };
+  const windowRef = new EventTarget();
+  windowRef.parent = parent;
+  const classes = new Set();
+  windowRef.document = { body: { classList: classes } };
+  let clean;
+  const { calls, run } = recorder();
+  const stop = installViews({
+    shell: {
+      initialRestorePromise: Promise.resolve(),
+      setCleanView: (value) => {
+        clean = value;
+      },
+    },
+    viewer: fakeViewer(),
+    dataManager: fakeLayers(new Set()),
+    run,
+    location: { search: '?embed=1&portal=1', hash: '' },
+    windowRef,
+  });
+  const event = new Event('message');
+  Object.assign(event, {
+    source: parent,
+    origin: 'https://www.control-text.com',
+    data: {
+      type: 'gev:view',
+      view: { camera: { lat: 10, lon: 20 } },
+    },
+  });
+  windowRef.dispatchEvent(event);
+  await Promise.resolve();
+  stop();
+  assert.equal(clean, true);
+  assert.equal(classes.has('ui-embed'), true);
+  assert.deepEqual(calls, []);
+  assert.deepEqual(posted, []);
+});

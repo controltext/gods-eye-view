@@ -37,6 +37,8 @@ export function isEmbedDocumentRequest(url) {
 /** Vite plugin applying the embed framing policy on dev and preview servers. */
 export function embedFramingPlugin({
   ancestors = process.env.GEV_EMBED_FRAME_ANCESTORS || '',
+  matchRequest = (req) => isEmbedDocumentRequest(req.url),
+  onMatched,
 } = {}) {
   const allowed = ancestors.trim();
   // Unset: embed documents keep the server's framing protection.
@@ -45,7 +47,8 @@ export function embedFramingPlugin({
   const policy = `frame-ancestors ${allowed}`;
   const install = (server) => {
     server.middlewares.use((req, res, next) => {
-      if (!isEmbedDocumentRequest(req.url)) return next();
+      if (!matchRequest(req)) return next();
+      onMatched?.(req, res);
       // The server's own headers are written when the response is sent, so
       // intercept them rather than setting ours first.
       const setHeader = res.setHeader.bind(res);

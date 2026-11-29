@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worldview | Control Text</title>
+<link rel="stylesheet" href="/vendor/Widgets/widgets.css">
+<link rel="stylesheet" href="/portal.css">
+<script type="module" src="/portal.mjs"></script>
+</head><body>
+<main>
+<section class="map" aria-label="Interactive globe"><div id="globe"></div>
+<div id="map-status" role="status">Loading the globe…</div>
+<nav class="map-controls" aria-label="Globe controls">
+<button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+<button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+<button id="reset" type="button" aria-label="Reset globe view">⌂</button>
+</nav></section>
+<aside class="console">
+<header><span class="eyebrow">CONTROL TEXT / STAGING PILOT</span><h1>Worldview</h1></header>
+<section id="search" role="search">
+<label for="query">Find a place or coordinates</label>
+<div class="input-row"><input id="query" name="q" maxlength="120" placeholder="Minneapolis or 44.98, -93.27" required autocomplete="off" spellcheck="false"><button id="find" type="button">Find</button></div>
+<p id="search-status" role="status">7,342 cities and towns worldwide, plus decimal latitude, longitude. No street addresses.</p>
+<ul id="search-results" class="results"></ul>
+</section>
+<section class="layers" aria-labelledby="layer-title"><h2 id="layer-title">Live layers</h2>
+<div id="layer-earthquakes" class="layer">
+<label><input type="checkbox" name="earthquakes"> Earthquakes <small>Global · M2.5+ · Past 7 days</small></label>
+<p class="layer-status" role="status">Off · USGS</p>
+<button class="refresh" type="button" hidden>Refresh earthquakes</button>
+<ul class="results layer-results"></ul></div>
+<div id="layer-alerts" class="layer">
+<label><input type="checkbox" name="alerts"> Weather alerts <small>U.S. land and marine areas · Active</small></label>
+<p class="layer-status" role="status">Off · NOAA / NWS</p>
+<button class="refresh" type="button" hidden>Refresh weather alerts</button>
+<ul class="results layer-results"></ul></div>
+<p class="warning">For awareness only. Check official alerts before making safety decisions.</p>
+</section>
+</aside>
+</main>
+<footer>Made with Natural Earth (world-scale map and place data) · USGS · NOAA / NWS · Built with CesiumJS · Based on God’s Eye View by Bilawal Sidhu. <button id="show-notices" type="button">Sources &amp; licenses</button></footer>
+<dialog id="notices" aria-label="Data sources and licenses">
+<h2>Data sources and licenses</h2>
+<ul><li>Natural Earth world imagery and world populated places: public domain (naturalearthdata.com).</li>
+<li>Earthquake information from the U.S. Geological Survey (earthquake.usgs.gov).</li>
+<li>Active U.S. weather alerts from NOAA’s National Weather Service (weather.gov). Not all alerts include a mapped boundary.</li>
+<li>Powered by CesiumJS, Apache 2.0. Based on God’s Eye View by Bilawal Sidhu, MIT code license.</li></ul>
+<p class="notice-links"><a href="/upstream-license.txt">Upstream license</a> · <a href="/cesium-license.txt">CesiumJS notices</a> · <a href="/worldview-places.NOTICE.md">Place data provenance</a></p>
+<button id="close-notices" type="button">Close</button>
+</dialog></body></html>

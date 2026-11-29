@@ -1,0 +1,13 @@
+proxy_pass http://127.0.0.1:WORLDVIEW_PRIVATE_PORT;
+proxy_http_version 1.1;
+proxy_set_header Host localhost;
+proxy_set_header Origin "";
+proxy_set_header Cookie "";
+proxy_set_header Authorization "";
+proxy_set_header X-Forwarded-For "";
+proxy_set_header X-Real-IP "";
+proxy_set_header X-Forwarded-Host "";
+proxy_set_header Connection "";
+proxy_connect_timeout 2s;
+proxy_read_timeout 15s;
+proxy_send_timeout 5s;

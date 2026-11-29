@@ -391,6 +391,12 @@ export function installViews({
 
   windowRef.document.body.classList.add('ui-embed');
   shell.setCleanView?.(true);
+  // The public Framer portal is a user-controlled globe, not an API for its parent.
+  if (
+    !isEmbeddedInline() &&
+    new URLSearchParams(location?.search || '').get('portal') === '1'
+  )
+    return stopNavigatedRestores;
   const stopRendering =
     isEmbeddedInline() && keepRendering
       ? keepRendering({ windowRef })

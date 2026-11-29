@@ -31,3 +31,19 @@ All original data packs derive from the pinned Natural Earth vector repository r
 ## Tests
 
 Seven tests pass against the entire real dataset: provenance and schema/ranges, strict decimal parsing, invalid values, qualified/ambiguous names and local examples, accent and worldwide coverage, capped result size and malformed inputs, and behavior while fetch throws. These test the library, not iframe/browser navigation or the staging deployment.
+
+## Regional context overlay
+
+The Worldview pilot's context layer uses generalized country and first-level
+administrative outlines from the repository's Natural Earth 10m packs, and
+selected lakes and river centerlines from Natural Earth's public-domain 50m
+physical data. The view is for reference, not an authoritative representation
+of boundaries or waterways. It does not supply street routes or imagery.
+
+- Natural Earth [terms of use](https://www.naturalearthdata.com/about/terms-of-use/)
+- Natural Earth [50m physical vectors](https://www.naturalearthdata.com/downloads/50m-physical-vectors/)
+- Archive source for the two hydro files: [natural-earth-vector](https://github.com/nvkelso/natural-earth-vector/tree/ca96624a56bd078437bca8184e78163e5039ad19/geojson), commit ca96624a56bd078437bca8184e78163e5039ad19.
+- Regenerate by supplying the pinned `ne_50m_lakes.geojson` and `ne_50m_rivers_lake_centerlines.geojson`
+  files in a single approved local directory and running `python deployment/worldview-pilot/build-region-lines.py DIRECTORY`
+  from the repository root. The script checks both pinned SHA-256 digests. Runtime uses only the shipped,
+  bounded JSON. No remote tile service, paid map provider, or credential is added.

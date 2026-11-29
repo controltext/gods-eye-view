@@ -11,7 +11,7 @@ const source = join(pkg, 'Build/Cesium');
 const out = join(here, 'output');
 await rm(out, { recursive: true, force: true });
 await mkdir(join(out, 'vendor'), { recursive: true });
-for (const f of ['index.html','portal.css','portal.mjs','worldview-search.mjs','worldview-places.json','worldview-places.NOTICE.md']) {
+for (const f of ['index.html','portal.css','portal.mjs','worldview-search.mjs','worldview-region.mjs','worldview-regions.json','worldview-places.json','worldview-places.NOTICE.md']) {
   await copyFile(join(here, 'web', f), join(out, f));
 }
 for (const f of ['Assets','Workers','ThirdParty','Widgets']) {
